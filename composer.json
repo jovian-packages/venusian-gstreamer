@@ -1,0 +1,52 @@
+{
+    "name": "jovian/venusian-gstreamer",
+    "description": "A media player for Venusian on GStreamer: one playbin drawing into the video sink its owner names, through ext-gstreamer.",
+    "version": "0.11.0",
+    "type": "library",
+    "keywords": [
+        "framework",
+        "venusian",
+        "media",
+        "video",
+        "gstreamer",
+        "linux",
+        "macos"
+    ],
+    "license": "MIT",
+    "homepage": "https://venusian.projectsaturnstudios.com/ecosystem/jovian/venusian-gstreamer/0.11.x",
+    "support": {
+        "issues": "https://github.com/jovian-packages/venusian-gstreamer/issues",
+        "source": "https://github.com/jovian-packages/venusian-gstreamer"
+    },
+    "authors": [
+        {
+            "name": "Angel Gonzalez",
+            "email": "angel@projectsaturnstudios.com"
+        }
+    ],
+    "require": {
+        "php": "~8.4.27||^8.5.12",
+        "ext-gstreamer": "^0.11.0"
+    },
+    "require-dev": {
+        "pestphp/pest": "^4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Jovian\\Media\\Gstreamer\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.11.x-dev"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

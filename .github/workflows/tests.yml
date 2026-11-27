@@ -1,0 +1,88 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+        ts: [nts, zts]
+
+    name: PHP ${{ matrix.php }} ${{ matrix.ts == 'zts' && 'ZTS' || 'NTS' }} on macOS
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, curl, libxml, mbstring, zip
+          tools: composer
+          coverage: none
+        env:
+          phpts: ${{ matrix.ts == 'zts' && 'ts' || 'nts' }}
+
+      - name: Refuse a PHP of the wrong thread safety
+        env:
+          PHP_ZTS: ${{ matrix.ts == 'zts' && '1' || '0' }}
+        run: |
+          php -r 'if ((int) PHP_ZTS !== (int) getenv("PHP_ZTS")) { fwrite(STDERR, "PHP ".PHP_VERSION." is ".(PHP_ZTS ? "ZTS" : "NTS").", the cell asked for the other".PHP_EOL); exit(1); }
+            echo "PHP ", PHP_VERSION, PHP_ZTS ? " ZTS" : " NTS", PHP_EOL;'
+
+      - name: Install GStreamer
+        run: brew install gstreamer pkgconf
+
+      - name: Build ext-gstreamer
+        run: |
+          # Homebrew's PHP 8.5 has its scan directory compiled in but not created.
+          scan_dir="$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')"
+          mkdir -p "$scan_dir"
+          git clone --depth 1 --branch 0.11.x https://github.com/php-io-extensions/gstreamer.git ../ext-gstreamer
+          (cd ../ext-gstreamer && phpize && ./configure --enable-gstreamer && make -j"$(sysctl -n hw.ncpu)")
+          echo "extension=$(cd ../ext-gstreamer && pwd)/modules/gstreamer.so" > "$scan_dir/30-gstreamer.ini"
+          php --ri gstreamer | head -3
+
+      - name: Install Composer dependencies
+        run: composer update --prefer-stable --no-interaction --no-progress
+
+      - name: Execute tests
+        run: php -d memory_limit=128M vendor/bin/pest
+
+  # Ubuntu 24.04 ships GStreamer 1.24, below ext-gstreamer's 1.26.2 floor; Debian trixie ships the floor itself.
+  trixie:
+    name: PHP 8.4 NTS on debian:trixie (GStreamer 1.26)
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install PHP and GStreamer
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential pkg-config git ca-certificates unzip \
+            php8.4-cli php8.4-dev php8.4-curl php8.4-mbstring php8.4-xml php8.4-zip composer \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
+
+      - name: Build ext-gstreamer
+        run: |
+          git clone --depth 1 --branch 0.11.x https://github.com/php-io-extensions/gstreamer.git ../ext-gstreamer
+          (cd ../ext-gstreamer && phpize && ./configure --enable-gstreamer && make -j"$(nproc)" && make install)
+          echo "extension=gstreamer.so" > /etc/php/8.4/cli/conf.d/30-gstreamer.ini
+          php --ri gstreamer | head -3
+
+      - name: Install Composer dependencies
+        run: composer update --prefer-stable --no-interaction --no-progress
+
+      - name: Execute tests
+        run: php -d memory_limit=128M vendor/bin/pest
