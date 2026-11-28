@@ -2,6 +2,8 @@
 
 ## 2026-11-28
 
+* **CI**: the `trixie` job installs git before `actions/checkout`. The debian:trixie container has none, so checkout downloaded the repository's archive, which leaves out `tests/` and `phpunit.xml` (`export-ignore` in `.gitattributes`) and Pest stopped with "The test directory does not exist".
+
 * **Version**: 0.11.3 in composer.json, with ext-gstreamer `^0.11.3`; nothing else changed.
 
 ## 2026-11-27

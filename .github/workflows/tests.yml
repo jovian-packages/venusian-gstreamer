@@ -64,12 +64,18 @@ jobs:
     container: debian:trixie
 
     steps:
+      # Without git in the container, checkout downloads the repository's archive, and the archive
+      # leaves out what .gitattributes marks export-ignore: tests/ and phpunit.xml.
+      - name: Install git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+
       - uses: actions/checkout@v5
 
       - name: Install PHP and GStreamer
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends build-essential pkg-config git ca-certificates unzip \
+          apt-get install -y --no-install-recommends build-essential pkg-config unzip \
             php8.4-cli php8.4-dev php8.4-curl php8.4-mbstring php8.4-xml php8.4-zip composer \
             libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
