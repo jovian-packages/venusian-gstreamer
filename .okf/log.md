@@ -1,5 +1,9 @@
 # Log
 
+## 2026-11-28
+
+* **Version**: 0.11.3 in composer.json, with ext-gstreamer `^0.11.3`; nothing else changed.
+
 ## 2026-11-27
 
 * **Fix**: `position()` read 0 while a flushing seek was on its way (playbin answers 0 until the seek's `ASYNC_DONE`), so a dragged slider fell back to the start: it now reads the seek's target until then. [Player](/architecture/player.md). 19 tests on NTS and ZTS.

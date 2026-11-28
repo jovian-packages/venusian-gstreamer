@@ -1,7 +1,7 @@
 {
     "name": "jovian/venusian-gstreamer",
     "description": "A media player for Venusian on GStreamer: one playbin drawing into the video sink its owner names, through ext-gstreamer.",
-    "version": "0.11.0",
+    "version": "0.11.3",
     "type": "library",
     "keywords": [
         "framework",
@@ -26,7 +26,7 @@
     ],
     "require": {
         "php": "~8.4.27||^8.5.12",
-        "ext-gstreamer": "^0.11.0"
+        "ext-gstreamer": "^0.11.3"
     },
     "require-dev": {
         "pestphp/pest": "^4"
